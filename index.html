@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nurim</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #111310; --bg2: #1C1F18; --bg3: #252820;
+  --border: #2E3128; --text: #F1EFE8; --text2: #8A94A8;
+  --accent: #FAC775; --accent2: #2A2410;
+  --water: #7AB3D4; --red: #A32D2D;
+}
+body { background: var(--bg); color: var(--text); font-family: -apple-system, 'Segoe UI', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+/* HEADER */
+.header { background: var(--bg2); padding: 12px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 0.5px solid var(--border); position: sticky; top: 0; z-index: 100; }
+.logo { width: 36px; height: 36px; flex-shrink: 0; }
+.header-text h1 { font-size: 16px; font-weight: 600; color: var(--text); }
+.header-text p { font-size: 10px; color: var(--text2); }
+.nur-pill { margin-left: auto; background: var(--accent2); color: var(--accent); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 99px; }
+
+/* TABS */
+.tabs { display: flex; background: var(--bg2); border-bottom: 0.5px solid var(--border); position: sticky; top: 60px; z-index: 99; }
+.tab { flex: 1; padding: 10px 4px; text-align: center; font-size: 11px; color: var(--text2); cursor: pointer; border: none; background: none; transition: all 0.2s; }
+.tab.active { color: var(--bg); background: var(--accent); font-weight: 600; }
+
+/* CONTENT */
+.content { padding: 12px 16px 80px; }
+.section-title { font-size: 9px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin: 14px 0 6px; }
+
+/* STATS */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 4px; }
+.stat { background: var(--bg2); border-radius: 10px; padding: 8px 4px; text-align: center; }
+.stat-label { font-size: 8px; color: var(--text2); text-transform: uppercase; }
+.stat-val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+
+/* HABITS */
+.habit { display: flex; align-items: center; gap: 10px; background: var(--bg2); border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; position: relative; overflow: hidden; cursor: pointer; transition: opacity 0.2s; }
+.habit:active { opacity: 0.7; }
+.habit-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+.habit-check { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; }
+.habit-check.done { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.habit-info { flex: 1; }
+.habit-name { font-size: 13px; }
+.habit-name.done { color: var(--text2); }
+.habit-time { font-size: 10px; color: var(--text2); margin-top: 1px; }
+.cat-badge { font-size: 9px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+
+/* ADD HABIT */
+.add-habit { display: flex; gap: 8px; margin-top: 8px; }
+.add-habit input, .add-habit select { flex: 1; background: var(--bg2); border: 0.5px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 13px; outline: none; }
+.add-habit select { flex: 0 0 auto; width: 100px; }
+.add-btn { background: var(--accent2); color: var(--accent); border: none; border-radius: 10px; padding: 10px 16px; font-size: 18px; font-weight: 700; cursor: pointer; }
+
+/* NUR/TUTUN */
+.orb-wrap { text-align: center; padding: 20px 16px 14px; background: var(--bg2); border-radius: 14px; margin-bottom: 12px; }
+.orb { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 36px; transition: all 0.4s; }
+.orb-pct { font-size: 28px; font-weight: 700; color: var(--accent); }
+.orb-qavat { font-size: 12px; color: var(--text2); margin-top: 3px; }
+.slider { width: 100%; margin: 14px 0 6px; accent-color: var(--accent); }
+.slider-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--text2); }
+.save-btn { width: 100%; background: var(--accent2); color: var(--accent); border: none; border-radius: 10px; padding: 12px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 12px; }
+
+/* QAVATLAR */
+.qavat-item { display: flex; align-items: center; gap: 8px; background: var(--bg2); border-radius: 8px; padding: 8px 12px; margin-bottom: 5px; }
+.qavat-num { font-size: 10px; font-weight: 700; width: 28px; flex-shrink: 0; }
+.qavat-name { flex: 1; font-size: 12px; }
+.qavat-del { color: var(--text2); font-size: 14px; cursor: pointer; padding: 4px 8px; }
+.qavat-add { display: flex; gap: 8px; margin-top: 6px; }
+.qavat-add input { flex: 1; background: var(--bg2); border: 0.5px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 10px; font-size: 13px; outline: none; }
+.qavat-add button { background: var(--accent2); color: var(--accent); border: none; border-radius: 10px; padding: 9px 16px; font-size: 18px; cursor: pointer; }
+
+/* AMALIYOT */
+.amal-card { background: var(--bg2); border-radius: 12px; padding: 14px; margin-bottom: 10px; border: 0.5px solid rgba(250,199,117,0.15); }
+.amal-btns { display: flex; gap: 8px; margin-top: 10px; }
+.amal-btn { flex: 1; background: var(--accent2); color: var(--accent); border: none; border-radius: 8px; padding: 8px 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+/* MODAL */
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--bg2); border-radius: 16px 16px 0 0; padding: 20px 20px 32px; width: 100%; max-height: 80vh; overflow-y: auto; }
+.modal h3 { font-size: 15px; color: var(--accent); margin-bottom: 12px; }
+.modal p { font-size: 13px; color: var(--text); line-height: 1.7; white-space: pre-wrap; }
+.modal-close { width: 100%; background: var(--accent2); color: var(--accent); border: none; border-radius: 10px; padding: 12px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 16px; }
+
+/* SUV */
+.suv-card { background: var(--bg2); border-radius: 14px; padding: 16px; margin-bottom: 12px; border: 0.5px solid rgba(122,179,212,0.2); }
+.suv-ml { font-size: 32px; font-weight: 700; color: var(--water); }
+.suv-target { font-size: 12px; color: var(--text2); margin-bottom: 12px; }
+.cups { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.cup { width: calc(12.5% - 6px); aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; transition: all 0.2s; background: var(--bg3); border: 1px solid var(--border); }
+.cup.filled { background: rgba(122,179,212,0.2); border-color: var(--water); }
+.cup:active { transform: scale(0.9); }
+.suv-bar-bg { height: 6px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+.suv-bar { height: 100%; background: var(--water); border-radius: 99px; transition: width 0.3s; }
+.size-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.size-row label { font-size: 12px; color: var(--text2); }
+.size-row select { background: var(--bg3); border: 0.5px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 12px; outline: none; }
+.goal-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.goal-row label { font-size: 12px; color: var(--text2); flex: 1; }
+.goal-btn { background: var(--bg3); color: var(--water); border: none; border-radius: 8px; padding: 6px 12px; font-size: 16px; font-weight: 700; cursor: pointer; }
+.goal-val { font-size: 13px; font-weight: 600; color: var(--water); width: 60px; text-align: center; }
+
+/* GRAFIK */
+.bar-chart { background: var(--bg2); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 100px; }
+.bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
+.bar-fill { width: 100%; border-radius: 4px 4px 0 0; min-height: 2px; transition: height 0.3s; }
+.bar-lbl { font-size: 8px; color: var(--text2); }
+.bar-pct { font-size: 7px; color: var(--text2); }
+.habit-stat { background: var(--bg2); border-radius: 10px; padding: 10px 12px; margin-bottom: 6px; }
+.habit-stat-top { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.habit-stat-name { font-size: 12px; }
+.habit-stat-pct { font-size: 12px; font-weight: 700; }
+.stat-bar-bg { height: 4px; background: var(--bg3); border-radius: 99px; }
+.stat-bar-fill { height: 100%; border-radius: 99px; }
+
+/* RANGE BTNS */
+.range-btns { display: flex; gap: 6px; margin-bottom: 10px; }
+.range-btn { flex: 1; background: var(--bg2); color: var(--text2); border: none; border-radius: 8px; padding: 7px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.range-btn.active { background: var(--accent); color: var(--bg); }
+
+/* MASLAHAT */
+.maslahat-card { background: var(--bg2); border-radius: 12px; padding: 14px; border-left: 3px solid var(--accent); margin-bottom: 12px; }
+.maslahat-card p { font-size: 13px; line-height: 1.6; font-style: italic; }
+
+/* HAFTA */
+.week-row { display: flex; gap: 6px; margin-bottom: 12px; }
+.week-day { flex: 1; background: var(--bg2); border-radius: 8px; padding: 6px 2px; text-align: center; cursor: pointer; border: 1.5px solid transparent; }
+.week-day.active { border-color: var(--accent); }
+.week-day.full { background: var(--accent2); }
+.week-day-name { font-size: 8px; color: var(--text2); }
+.week-day-score { font-size: 11px; font-weight: 700; }
+.week-day-num { font-size: 8px; color: var(--text2); }
+
+/* DATE NAV */
+.date-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.date-nav-btn { background: var(--bg2); color: var(--text); border: none; border-radius: 8px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
+.date-nav-lbl { flex: 1; text-align: center; font-size: 14px; font-weight: 600; }
+.today-btn { background: var(--accent2); color: var(--accent); border: none; border-radius: 8px; padding: 6px 12px; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+/* NOTE */
+.note-area { width: 100%; background: var(--bg2); border: 0.5px solid var(--border); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 13px; resize: none; outline: none; height: 72px; margin-bottom: 6px; }
+.note-saved { font-size: 11px; color: var(--accent); min-height: 16px; }
+
+/* SOZLAMALAR */
+.soz-group { background: var(--bg2); border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+.soz-item { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-bottom: 0.5px solid var(--border); }
+.soz-item:last-child { border-bottom: none; }
+.soz-icon { font-size: 18px; width: 24px; text-align: center; }
+.soz-name { flex: 1; font-size: 13px; }
+.soz-val { font-size: 12px; color: var(--text2); }
+.soz-select { background: var(--bg3); border: 0.5px solid var(--border); color: var(--text); padding: 4px 8px; border-radius: 8px; font-size: 11px; outline: none; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <svg class="logo" viewBox="0 0 100 100">
+    <defs>
+      <radialGradient id="fg" cx="50%" cy="35%" r="60%">
+        <stop offset="0%" stop-color="#FFF6E0" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#FAC775" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="ff" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#8A94A8"/>
+        <stop offset="0.5" stop-color="#FAC775"/>
+        <stop offset="1" stop-color="#FFF6E0"/>
+      </linearGradient>
+    </defs>
+    <circle cx="50" cy="36" r="38" fill="url(#fg)"/>
+    <ellipse cx="50" cy="88" rx="20" ry="4" fill="#8A94A8" opacity="0.2"/>
+    <rect x="44" y="52" width="12" height="36" rx="3" fill="#D3D1C7"/>
+    <path d="M 50 10 C 64 28 66 44 50 54 C 34 44 36 28 50 10 Z" fill="url(#ff)"/>
+    <path d="M 50 26 C 58 36 59 44 50 50 C 41 44 42 36 50 26 Z" fill="#FFF" opacity="0.55"/>
+    <circle cx="33" cy="26" r="2" fill="#FAC775" opacity="0.7"/>
+    <circle cx="68" cy="30" r="1.5" fill="#FAC775" opacity="0.7"/>
+  </svg>
+  <div class="header-text">
+    <h1>Nurim</h1>
+    <p>Har kun yarim qadam nurga</p>
+  </div>
+  <div class="nur-pill" id="nur-pill">50% ✨</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('reja')">📋 Reja</button>
+  <button class="tab" onclick="switchTab('grafik')">📈 Grafik</button>
+  <button class="tab" onclick="switchTab('nur')">✨ Nur</button>
+  <button class="tab" onclick="switchTab('suv')">💧 Suv</button>
+  <button class="tab" onclick="switchTab('soz')">⚙️</button>
+</div>
+
+<!-- ═══ REJA ═══ -->
+<div id="tab-reja" class="content">
+  <div class="date-nav">
+    <button class="date-nav-btn" onclick="changeDay(-1)">◀</button>
+    <div class="date-nav-lbl" id="date-lbl"></div>
+    <button class="date-nav-btn" onclick="changeDay(1)">▶</button>
+    <button class="today-btn" onclick="goToday()">Bugun</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Bugun</div><div class="stat-val" id="s-today">0/0</div></div>
+    <div class="stat"><div class="stat-label">Streak🔥</div><div class="stat-val" style="color:var(--accent)" id="s-streak">0</div></div>
+    <div class="stat"><div class="stat-label">Haftalik</div><div class="stat-val" id="s-week">0%</div></div>
+    <div class="stat"><div class="stat-label">Suv</div><div class="stat-val" style="color:var(--water);font-size:13px" id="s-water">0ml</div></div>
+  </div>
+
+  <div class="section-title">Bugungi odatlar</div>
+  <div id="habits-list"></div>
+
+  <div class="add-habit">
+    <input type="text" id="new-habit-name" placeholder="O'z odatingizni qo'shing..." maxlength="40">
+    <select id="new-habit-cat">
+      <option value="Sport">Sport</option>
+      <option value="O'qish">O'qish</option>
+      <option value="Ish">Ish</option>
+      <option value="Ovqat">Ovqat</option>
+      <option value="Uyqu">Uyqu</option>
+      <option value="Nur">Nur</option>
+    </select>
+    <button class="add-btn" onclick="addHabit()">＋</button>
+  </div>
+
+  <div class="section-title" style="margin-top:16px">Kun eslatmasi</div>
+  <textarea class="note-area" id="note-area" placeholder="Bugungi kun haqida yozing..." oninput="saveNote()"></textarea>
+  <div class="note-saved" id="note-saved"></div>
+
+  <div class="section-title">Hozirgi qavat</div>
+  <div class="maslahat-card" style="cursor:pointer" onclick="switchTab('nur')">
+    <p id="reja-qavat">50% — Neytral zona</p>
+    <p style="font-size:11px;color:var(--accent);margin-top:6px;font-style:normal;">Qavatni belgilash →</p>
+  </div>
+
+  <div class="section-title">Haftalik ko'rinish</div>
+  <div class="week-row" id="week-row"></div>
+
+  <div class="section-title">Bugungi maslahat</div>
+  <div class="maslahat-card">
+    <p id="maslahat-text"></p>
+  </div>
+</div>
+
+<!-- ═══ GRAFIK ═══ -->
+<div id="tab-grafik" class="content" style="display:none">
+  <div class="range-btns">
+    <button class="range-btn active" onclick="setRange(7,this)">7 kun</button>
+    <button class="range-btn" onclick="setRange(30,this)">30 kun</button>
+    <button class="range-btn" onclick="setRange(90,this)">3 oy</button>
+  </div>
+
+  <div class="section-title">Kunlik bajarilish %</div>
+  <div class="bar-chart">
+    <div class="bars" id="bars-habit"></div>
+  </div>
+
+  <div class="section-title">Nur/Tutun tarixi</div>
+  <div class="bar-chart">
+    <div class="bars" id="bars-nur"></div>
+  </div>
+
+  <div class="section-title">Har bir odat statistikasi</div>
+  <div id="habit-stats"></div>
+</div>
+
+<!-- ═══ NUR/TUTUN ═══ -->
+<div id="tab-nur" class="content" style="display:none">
+  <div class="orb-wrap">
+    <div class="orb" id="orb">🕯️</div>
+    <div class="orb-pct" id="nur-pct">50%</div>
+    <div class="orb-qavat" id="nur-qavat">Neytral zona</div>
+    <input type="range" class="slider" id="nur-slider" min="0" max="100" value="50" oninput="onNurChange(this.value)">
+    <div class="slider-labels"><span>Tutun</span><span>Nur →</span></div>
+    <button class="save-btn" onclick="saveNur()">💾 Bugungi holatni saqlash</button>
+    <div class="note-saved" id="nur-saved" style="text-align:center;margin-top:6px;"></div>
+  </div>
+
+  <div class="section-title">Tutun qavatlarim</div>
+  <div id="tutun-list"></div>
+  <div class="qavat-add">
+    <input type="text" id="new-tutun" placeholder="O'z tutun qavatini qo'shing...">
+    <button onclick="addQavat('tutun')" style="background:#3A1010;color:#A32D2D;">＋</button>
+  </div>
+
+  <div class="section-title" style="margin-top:14px">Nur qavatlarim</div>
+  <div id="nur-list"></div>
+  <div class="qavat-add">
+    <input type="text" id="new-nur" placeholder="O'z nur qavatini qo'shing...">
+    <button onclick="addQavat('nur')">＋</button>
+  </div>
+
+  <div class="section-title" style="margin-top:14px">Bugungi amaliyot</div>
+  <div class="amal-card">
+    <p id="amal-text" style="font-size:13px;color:var(--text);line-height:1.6;"></p>
+    <div class="amal-btns">
+      <button class="amal-btn" onclick="showAmal('ertalab')">🌅 Ertalab</button>
+      <button class="amal-btn" onclick="showAmal('kun')">🔔 Kun</button>
+      <button class="amal-btn" onclick="showAmal('kechqurun')">🌙 Kechqurun</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SUV ═══ -->
+<div id="tab-suv" class="content" style="display:none">
+  <div class="suv-card">
+    <div class="suv-ml" id="suv-ml">0 ml</div>
+    <div class="suv-target" id="suv-target">Maqsad: 2000 ml</div>
+    <div class="cups" id="cups"></div>
+    <div class="suv-bar-bg"><div class="suv-bar" id="suv-bar" style="width:0%"></div></div>
+    <div class="size-row">
+      <label>Stakan hajmi:</label>
+      <select id="cup-size" onchange="saveCupSize()">
+        <option value="150">150 ml</option>
+        <option value="200">200 ml</option>
+        <option value="250" selected>250 ml</option>
+        <option value="300">300 ml</option>
+        <option value="350">350 ml</option>
+        <option value="400">400 ml</option>
+      </select>
+    </div>
+    <div class="goal-row">
+      <label>Kunlik maqsad:</label>
+      <button class="goal-btn" onclick="changeGoal(-200)">−</button>
+      <div class="goal-val" id="goal-val">2000 ml</div>
+      <button class="goal-btn" onclick="changeGoal(200)">＋</button>
+    </div>
+  </div>
+
+  <div class="section-title">Haftalik suv tarixi</div>
+  <div class="bar-chart">
+    <div class="bars" id="bars-suv"></div>
+  </div>
+</div>
+
+<!-- ═══ SOZLAMALAR ═══ -->
+<div id="tab-soz" class="content" style="display:none">
+  <div class="section-title">Ko'rinish</div>
+  <div class="soz-group">
+    <div class="soz-item">
+      <span class="soz-icon">🎨</span>
+      <span class="soz-name">Rang sxemasi</span>
+      <select class="soz-select" onchange="changeTheme(this.value)">
+        <option value="dark">🌑 Dark</option>
+        <option value="warm">🟤 Warm</option>
+        <option value="forest">🌲 Forest</option>
+        <option value="purple">🌌 Purple</option>
+        <option value="slate">🌙 Slate</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section-title">Nur/Tutun</div>
+  <div class="soz-group">
+    <div class="soz-item">
+      <span class="soz-icon">✨</span>
+      <span class="soz-name">Nur qavatlar</span>
+      <span class="soz-val" id="soz-nur-cnt">10 ta</span>
+    </div>
+    <div class="soz-item">
+      <span class="soz-icon">🌫</span>
+      <span class="soz-name">Tutun qavatlar</span>
+      <span class="soz-val" id="soz-tutun-cnt">10 ta</span>
+    </div>
+  </div>
+
+  <div class="section-title">Maslahatlar banki</div>
+  <div class="soz-group">
+    <div class="soz-item">
+      <span class="soz-icon">📚</span>
+      <span class="soz-name">Jami maslahatlar</span>
+      <span class="soz-val">15 ta</span>
+    </div>
+  </div>
+
+  <div class="section-title">Ma'lumotlar</div>
+  <div class="soz-group">
+    <div class="soz-item" onclick="clearAll()" style="cursor:pointer">
+      <span class="soz-icon">🗑️</span>
+      <span class="soz-name">Hammasini tozalash</span>
+      <span class="soz-val" style="color:var(--red)">Ogohlantirish</span>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:20px 0;color:var(--text2);font-size:11px;">
+    Nurim v2.0 — Har kun yarim qadam nurga 🕯️
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <p id="modal-text"></p>
+    <button class="modal-close" onclick="closeModal()">✓ Tushunarli</button>
+  </div>
+</div>
+
+<script>
+// ── MA'LUMOTLAR ──────────────────────────────────────────────
+const DEFAULT_HABITS = [
+  {id:"h1",name:"Erta turish",cat:"Uyqu",time:"06:30"},
+  {id:"h2",name:"30 daqiqa sport",cat:"Sport",time:"07:00"},
+  {id:"h3",name:"Sog'lom nonushta",cat:"Ovqat",time:"08:00"},
+  {id:"h4",name:"90 daqiqa o'qish",cat:"O'qish",time:"19:00"},
+  {id:"h5",name:"Ish vazifasi",cat:"Ish",time:"10:00"},
+  {id:"h6",name:"Ertalabki sham amaliyoti",cat:"Nur",time:"07:30"},
+];
+const DEFAULT_NUR = ["Rozilik","Qabul qilish","Xotirjamlik","Rohatlanish","Qiziqish","Ishonch","Minnatdorlik","Hayratlanish","Quvonch","Asl sevgi"];
+const DEFAULT_TUTUN = ["Norozilik","Qabul qilmaslik","Shoshilish","Majburiyat","Qo'rquv","Aybdorlik","Shubha-gumon","Rashq-alam","G'azab-qahr","Sharmandalik"];
+const MASLAHATLAR = [
+  "Tahorat olish nurga o'tish demakdir.",
+  "Rozilik — tutundan nurga o'tishning birinchi qadami.",
+  "Kechqurun o'zingizdan kechirim so'rab uxlang — ertalab yangi tug'ilgandek tursiz.",
+  "Ertalabki birinchi soat butun kuningizni belgilaydi.",
+  "Minnatdorlik hissi taningizni shifolaydigan eng kuchli energiya.",
+  "O'z odatingizni kuzatish — komillikka qo'ygan eng asosiy qadam.",
+  "Tutundan qo'rqmang — uni tanib, sekin nurga o'ting.",
+  "Majburiyatda qilingan narsa tutun. Sevib qilingan narsa nur.",
+  "Har bir kichik yutuqni maqtang — bu yangi holatni mustahkamlaydi.",
+  "Qiynalib topilgan pul qiynalishga ketadi, nurda topilgan pul barakali bo'ladi.",
+  "Shoshilish — tutunning eng oddiy belgisi. To'xtang, nafas oling.",
+  "O'zingizni silang — taningizga nur berish usulidir.",
+  "Hayotdagi qiyinchiliklar — ruhingiz uchun trenirovka, xolos.",
+  "Nurda bo'lganingizda ongingiz yangi bilimlarni osonroq o'zlashtiradi.",
+  "Kichik-kichik qadamlar hamma narsani hal qiladi.",
+];
+const CAT_COLORS = {
+  "Sport":"#7CB87A","O'qish":"#7AB3D4","Ish":"#A98FD4",
+  "Ovqat":"#D4956A","Uyqu":"#D4C46A","Nur":"#FAC775"
+};
+const CAT_BG = {
+  "Sport":"#1E3320","O'qish":"#1A2E3D","Ish":"#2A2040",
+  "Ovqat":"#3A2010","Uyqu":"#342E0A","Nur":"#2A2410"
+};
+const DAYS = ["Ya","Du","Se","Ch","Pa","Ju","Sh"];
+const MONTHS = ["","Yan","Fev","Mar","Apr","May","Iyn","Iyl","Avg","Sen","Okt","Noy","Dek"];
+
+function loadData() {
+  try {
+    const d = JSON.parse(localStorage.getItem('nurim_v3') || '{}');
+    if (!d.habits) d.habits = DEFAULT_HABITS;
+    if (!d.days) d.days = {};
+    if (!d.nur_log) d.nur_log = {};
+    if (!d.nur_qavat) d.nur_qavat = [...DEFAULT_NUR];
+    if (!d.tutun_qavat) d.tutun_qavat = [...DEFAULT_TUTUN];
+    if (!d.water) d.water = {};
+    if (!d.cup_size) d.cup_size = 250;
+    if (!d.water_goal) d.water_goal = 2000;
+    return d;
+  } catch(e) { return {habits:DEFAULT_HABITS,days:{},nur_log:{},nur_qavat:[...DEFAULT_NUR],tutun_qavat:[...DEFAULT_TUTUN],water:{},cup_size:250,water_goal:2000}; }
+}
+function save() { try { localStorage.setItem('nurim_v3', JSON.stringify(D)); } catch(e){} }
+function dateKey(d) { return d.toISOString().slice(0,10); }
+function dayData(k) { if (!D.days[k]) D.days[k]={done:{},note:''}; return D.days[k]; }
+
+let D = loadData();
+let curDate = new Date(); curDate.setHours(0,0,0,0);
+let grafRange = 7;
+
+// ── TELEGRAM ─────────────────────────────────────────────────
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+// ── TABS ─────────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display='none');
+  document.getElementById('tab-'+id).style.display = 'block';
+  const tabs = ['reja','grafik','nur','suv','soz'];
+  const idx = tabs.indexOf(id);
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  if (id==='grafik') drawGrafik();
+  if (id==='nur') renderNur();
+  if (id==='suv') renderSuv();
+  if (id==='soz') renderSoz();
+}
+
+// ── REJA ─────────────────────────────────────────────────────
+function renderReja() {
+  renderDate();
+  renderHabits();
+  renderStats();
+  renderWeek();
+  renderNote();
+  renderMaslahat();
+  renderRejaQavat();
+}
+
+function renderDate() {
+  const d = curDate;
+  document.getElementById('date-lbl').textContent =
+    `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()+1]}`;
+}
+
+function renderHabits() {
+  const k = dateKey(curDate);
+  const day = dayData(k);
+  const list = document.getElementById('habits-list');
+  list.innerHTML = '';
+  D.habits.forEach(h => {
+    const done = !!day.done[h.id];
+    const color = CAT_COLORS[h.cat] || '#FAC775';
+    const bg = CAT_BG[h.cat] || '#2A2410';
+    const div = document.createElement('div');
+    div.className = 'habit';
+    div.style.background = done ? 'rgba(250,199,117,0.08)' : 'var(--bg2)';
+    div.innerHTML = `
+      <div class="habit-stripe" style="background:${color}"></div>
+      <div class="habit-check ${done?'done':''}">${done?'✓':''}</div>
+      <div class="habit-info">
+        <div class="habit-name ${done?'done':''}">${h.name}</div>
+        <div class="habit-time">${h.time||''}</div>
+      </div>
+      <span class="cat-badge" style="background:${bg};color:${color}">${h.cat}</span>
+      <span onclick="deleteHabit('${h.id}',event)" style="color:var(--text2);padding:4px 8px;font-size:14px">✕</span>
+    `;
+    div.addEventListener('click', () => toggleHabit(h.id));
+    list.appendChild(div);
+  });
+}
+
+function toggleHabit(hid) {
+  const k = dateKey(curDate);
+  const day = dayData(k);
+  day.done[hid] = !day.done[hid];
+  save(); renderReja();
+}
+
+function deleteHabit(hid, e) {
+  e.stopPropagation();
+  if (!confirm('Bu odatni o\'chirasizmi?')) return;
+  D.habits = D.habits.filter(h => h.id !== hid);
+  Object.values(D.days).forEach(d => delete d.done[hid]);
+  save(); renderReja();
+}
+
+function addHabit() {
+  const name = document.getElementById('new-habit-name').value.trim();
+  const cat = document.getElementById('new-habit-cat').value;
+  if (!name) return;
+  D.habits.push({id:'h'+Date.now(),name,cat,time:'08:00'});
+  document.getElementById('new-habit-name').value = '';
+  save(); renderReja();
+}
+
+function renderStats() {
+  const k = dateKey(curDate);
+  const day = dayData(k);
+  const total = D.habits.length;
+  const done = D.habits.filter(h => day.done[h.id]).length;
+  document.getElementById('s-today').textContent = `${done}/${total}`;
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  let streak=0, d=new Date(today);
+  while(true){
+    const kk=dateKey(d), dd=D.days[kk];
+    if(!dd||total===0) break;
+    if(!D.habits.some(h=>dd.done[h.id])) break;
+    streak++; d.setDate(d.getDate()-1);
+  }
+  document.getElementById('s-streak').textContent = streak;
+
+  let wd=0, wt=0;
+  for(let i=0;i<7;i++){
+    const dd=new Date(today); dd.setDate(today.getDate()-i);
+    wt+=total;
+    const ddx=D.days[dateKey(dd)];
+    if(ddx) wd+=D.habits.filter(h=>ddx.done[h.id]).length;
+  }
+  document.getElementById('s-week').textContent = wt>0?`${Math.round(wd/wt*100)}%`:'0%';
+
+  const ck = dateKey(curDate);
+  const cups = D.water[ck]||0;
+  document.getElementById('s-water').textContent = `${cups*D.cup_size}ml`;
+}
+
+function renderWeek() {
+  const row = document.getElementById('week-row');
+  row.innerHTML = '';
+  const today = new Date(); today.setHours(0,0,0,0);
+  const total = D.habits.length;
+  for(let i=6;i>=0;i--){
+    const d=new Date(today); d.setDate(today.getDate()-i);
+    const k=dateKey(d);
+    const dd=D.days[k];
+    const done=D.habits.filter(h=>dd&&dd.done[h.id]).length;
+    const full=done===total&&total>0;
+    const isCur=dateKey(d)===dateKey(curDate);
+    const div=document.createElement('div');
+    div.className=`week-day${full?' full':''}${isCur?' active':''}`;
+    div.innerHTML=`<div class="week-day-name">${DAYS[d.getDay()]}</div><div class="week-day-score" style="color:${full?'var(--accent)':'var(--text)'}">${total>0?`${done}/${total}`:'—'}</div><div class="week-day-num">${d.getDate()}</div>`;
+    div.onclick=(()=>{const dd2=new Date(d);return()=>{curDate=dd2;renderReja();}})();
+    row.appendChild(div);
+  }
+}
+
+function renderNote() {
+  const k = dateKey(curDate);
+  const day = dayData(k);
+  document.getElementById('note-area').value = day.note||'';
+}
+
+function saveNote() {
+  const k = dateKey(curDate);
+  dayData(k).note = document.getElementById('note-area').value;
+  save();
+  const el = document.getElementById('note-saved');
+  el.textContent = '✓ Saqlandi';
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.textContent='',1500);
+}
+
+function renderMaslahat() {
+  const idx = new Date().getDay() % MASLAHATLAR.length;
+  document.getElementById('maslahat-text').textContent = `💡 "${MASLAHATLAR[idx]}"`;
+}
+
+function renderRejaQavat() {
+  const k = dateKey(curDate);
+  const v = D.nur_log[k]||50;
+  const nq = D.nur_qavat, tq = D.tutun_qavat;
+  let txt;
+  if(v>=55){ const idx=Math.min(Math.floor((v-55)/45*nq.length),nq.length-1); txt=`${v}% — Nur: ${nq[idx]}`; }
+  else if(v<=45){ const idx=Math.min(Math.floor((45-v)/45*tq.length),tq.length-1); txt=`${v}% — Tutun: ${tq[idx]}`; }
+  else txt=`${v}% — Neytral zona`;
+  document.getElementById('reja-qavat').textContent = txt;
+  document.getElementById('nur-pill').textContent = `${v}% ✨`;
+}
+
+function changeDay(d){ curDate.setDate(curDate.getDate()+d); renderReja(); }
+function goToday(){ curDate=new Date(); curDate.setHours(0,0,0,0); renderReja(); }
+
+// ── GRAFIK ────────────────────────────────────────────────────
+function setRange(r,btn){
+  grafRange=r;
+  document.querySelectorAll('.range-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  drawGrafik();
+}
+
+function drawGrafik(){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const dates=[], pcts=[], nurs=[];
+  for(let i=grafRange-1;i>=0;i--){
+    const d=new Date(today); d.setDate(today.getDate()-i);
+    const k=dateKey(d);
+    const dd=D.days[k];
+    const total=D.habits.length;
+    const done=D.habits.filter(h=>dd&&dd.done[h.id]).length;
+    dates.push(d);
+    pcts.push(total>0?Math.round(done/total*100):0);
+    nurs.push(D.nur_log[k]||0);
+  }
+  drawBars('bars-habit', dates, pcts, '#FAC775');
+  drawBars('bars-nur', dates, nurs, '#7AB3D4');
+  drawHabitStats();
+}
+
+function drawBars(id, dates, vals, color){
+  const cont=document.getElementById(id);
+  cont.innerHTML='';
+  const n=vals.length;
+  const showLabel = n<=14;
+  vals.forEach((v,i)=>{
+    const clr = v>=70?color:(v>=40?'#D4956A':'#5F5E5A');
+    const div=document.createElement('div');
+    div.className='bar-wrap';
+    div.innerHTML=`
+      <div class="bar-pct">${v>0?v+'%':''}</div>
+      <div class="bar-fill" style="height:${Math.max(v,2)}%;background:${clr};width:100%"></div>
+      ${showLabel?`<div class="bar-lbl">${n<=7?['Ya','Du','Se','Ch','Pa','Ju','Sh'][dates[i].getDay()]:dates[i].getDate()+'/'+(dates[i].getMonth()+1)}</div>`:''}
+    `;
+    cont.appendChild(div);
+  });
+}
+
+function drawHabitStats(){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const cont=document.getElementById('habit-stats');
+  cont.innerHTML='';
+  D.habits.forEach(h=>{
+    const done=Array.from({length:grafRange},(_,i)=>{
+      const d=new Date(today); d.setDate(today.getDate()-i);
+      return D.days[dateKey(d)]?.done[h.id]?1:0;
+    }).reduce((a,b)=>a+b,0);
+    const pct=Math.round(done/grafRange*100);
+    const clr=CAT_COLORS[h.cat]||'#FAC775';
+    const div=document.createElement('div');
+    div.className='habit-stat';
+    div.innerHTML=`
+      <div class="habit-stat-top">
+        <span class="habit-stat-name">${h.name}</span>
+        <span class="habit-stat-pct" style="color:${clr}">${pct}%</span>
+      </div>
+      <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${pct}%;background:${clr}"></div></div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+// ── NUR/TUTUN ─────────────────────────────────────────────────
+function renderNur(){
+  const k=dateKey(curDate);
+  const v=D.nur_log[k]||50;
+  document.getElementById('nur-slider').value=v;
+  onNurChange(v);
+  renderTutunList();
+  renderNurList();
+  renderAmal();
+}
+
+function onNurChange(v){
+  v=parseInt(v);
+  document.getElementById('nur-pct').textContent=v+'%';
+  document.getElementById('nur-pill').textContent=v+'% ✨';
+  const orb=document.getElementById('orb');
+  const scale=0.85+(v/100)*0.3;
+  if(v>=55){
+    const idx=Math.min(Math.floor((v-55)/45*D.nur_qavat.length),D.nur_qavat.length-1);
+    document.getElementById('nur-qavat').textContent=`Nur — ${D.nur_qavat[idx]}`;
+    orb.style.background=`rgba(250,199,117,${0.1+v/100*0.2})`;
+    orb.style.border=`1.5px solid rgba(250,199,117,0.4)`;
+  } else if(v<=45){
+    const idx=Math.min(Math.floor((45-v)/45*D.tutun_qavat.length),D.tutun_qavat.length-1);
+    document.getElementById('nur-qavat').textContent=`Tutun — ${D.tutun_qavat[idx]}`;
+    orb.style.background=`rgba(138,148,168,${0.1+(45-v)/100*0.15})`;
+    orb.style.border=`1.5px solid rgba(138,148,168,0.3)`;
+  } else {
+    document.getElementById('nur-qavat').textContent='Neytral zona';
+    orb.style.background='rgba(255,255,255,0.05)';
+    orb.style.border='1.5px solid rgba(255,255,255,0.1)';
+  }
+  orb.style.transform=`scale(${scale.toFixed(2)})`;
+}
+
+function saveNur(){
+  const v=parseInt(document.getElementById('nur-slider').value);
+  const k=dateKey(curDate);
+  D.nur_log[k]=v;
+  save();
+  const el=document.getElementById('nur-saved');
+  el.textContent=`✓ ${v}% saqland`;
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.textContent='',2000);
+  renderRejaQavat();
+}
+
+function renderTutunList(){
+  const list=document.getElementById('tutun-list');
+  list.innerHTML='';
+  D.tutun_qavat.forEach((q,i)=>{
+    const div=document.createElement('div');
+    div.className='qavat-item';
+    div.innerHTML=`<span class="qavat-num" style="color:#A32D2D">T-${i+1}</span><span class="qavat-name">${q}</span><span class="qavat-del" onclick="delQavat('tutun',${i})">✕</span>`;
+    list.appendChild(div);
+  });
+}
+
+function renderNurList(){
+  const list=document.getElementById('nur-list');
+  list.innerHTML='';
+  D.nur_qavat.forEach((q,i)=>{
+    const div=document.createElement('div');
+    div.className='qavat-item';
+    div.innerHTML=`<span class="qavat-num" style="color:var(--accent)">N-${i+1}</span><span class="qavat-name">${q}</span><span class="qavat-del" onclick="delQavat('nur',${i})">✕</span>`;
+    list.appendChild(div);
+  });
+}
+
+function addQavat(kind){
+  const el=document.getElementById('new-'+kind);
+  const v=el.value.trim();
+  if(!v) return;
+  if(kind==='tutun') D.tutun_qavat.push(v);
+  else D.nur_qavat.push(v);
+  el.value='';
+  save();
+  renderTutunList();
+  renderNurList();
+}
+
+function delQavat(kind,idx){
+  if(!confirm('Bu qavatni o\'chirasizmi?')) return;
+  if(kind==='tutun') D.tutun_qavat.splice(idx,1);
+  else D.nur_qavat.splice(idx,1);
+  save();
+  renderTutunList();
+  renderNurList();
+}
+
+function renderAmal(){
+  const idx=new Date().getDay()%MASLAHATLAR.length;
+  document.getElementById('amal-text').textContent=`💡 ${MASLAHATLAR[idx]}`;
+}
+
+const AMALLAR={
+  ertalab:{
+    title:"Ertalabki silash amaliyoti",
+    text:"Ertalab uyg'onganingizda o'rningizdan turmay:\n\n1. Qo'lingizni yuzingizga qo'ying\n2. Taningizni sekin silang\n3. Minnatdorlik bildiring\n4. 5 daqiqa shu holatda qoling\n\nO'zingizni eng yaxshi va nurli versiyangiz sizni silayapti deb his qiling."
+  },
+  kun:{
+    title:"Kun davomida — Rezinka amaliyoti",
+    text:"Qo'lingizga rezinka taqing.\n\nHar soatda o'zingizdan so'rang:\n'Hozir nurdamanmi yoki tutundaman?'\n\nAgar tutunda bo'lsangiz — rezinkani qattiq torting, so'ng fikringizni ijobiy tomonga o'tkazing."
+  },
+  kechqurun:{
+    title:"Kechqurungi kechirim amaliyoti",
+    text:"Yotishdan oldin:\n\n1. Bugun o'zingizga nima qildingizni eslang\n\n2. Kechirim so'rash amaliyoti:\n   O'zingizga murojaat qilib, har bir holatdan kechirim so'rang.\n   (Misol: 'Meni kechir, men senga o'zing xohlagan erkinlikni bera olmadim')\n\n3. Taningizning har bir qismiga rahmat ayting\n\n4. Allohga minnatdorlik bildirib uxlang."
+  }
+};
+
+function showAmal(kind){
+  document.getElementById('modal-title').textContent=AMALLAR[kind].title;
+  document.getElementById('modal-text').textContent=AMALLAR[kind].text;
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal(e){
+  if(!e||e.target.id==='modal'||e.target.className.includes('modal-close'))
+    document.getElementById('modal').classList.remove('show');
+}
+
+// ── SUV ───────────────────────────────────────────────────────
+function renderSuv(){
+  const k=dateKey(curDate);
+  const cups=D.water[k]||0;
+  const size=D.cup_size;
+  const goal=D.water_goal;
+  const ml=cups*size;
+  document.getElementById('suv-ml').textContent=`${ml} ml`;
+  document.getElementById('suv-target').textContent=`Maqsad: ${goal} ml`;
+  document.getElementById('goal-val').textContent=`${goal} ml`;
+  document.getElementById('cup-size').value=size;
+  document.getElementById('suv-bar').style.width=`${Math.min(ml/goal*100,100)}%`;
+  buildCups(cups,Math.min(Math.ceil(goal/size),10));
+  drawSuvGrafik();
+}
+
+function buildCups(filled,total){
+  const cont=document.getElementById('cups');
+  cont.innerHTML='';
+  for(let i=0;i<total;i++){
+    const div=document.createElement('div');
+    div.className=`cup${i<filled?' filled':''}`;
+    div.textContent=i<filled?'💧':'○';
+    div.onclick=(()=>{const idx=i;return()=>toggleCup(idx);})();
+    cont.appendChild(div);
+  }
+}
+
+function toggleCup(idx){
+  const k=dateKey(curDate);
+  const cur=D.water[k]||0;
+  D.water[k]=cur===idx+1?idx:idx+1;
+  save(); renderSuv(); renderStats();
+}
+
+function saveCupSize(){
+  D.cup_size=parseInt(document.getElementById('cup-size').value);
+  save(); renderSuv();
+}
+
+function changeGoal(delta){
+  D.water_goal=Math.max(500,Math.min(5000,D.water_goal+delta));
+  save(); renderSuv();
+}
+
+function drawSuvGrafik(){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const dates=[],vals=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(today); d.setDate(today.getDate()-i);
+    dates.push(d);
+    const cups=D.water[dateKey(d)]||0;
+    vals.push(Math.round(Math.min(cups*D.cup_size/D.water_goal,1)*100));
+  }
+  drawBars('bars-suv',dates,vals,'#7AB3D4');
+}
+
+// ── SOZLAMALAR ────────────────────────────────────────────────
+function renderSoz(){
+  document.getElementById('soz-nur-cnt').textContent=`${D.nur_qavat.length} ta`;
+  document.getElementById('soz-tutun-cnt').textContent=`${D.tutun_qavat.length} ta`;
+}
+
+function changeTheme(val){
+  const themes={
+    dark:{'--bg':'#111310','--bg2':'#1C1F18','--bg3':'#252820','--text':'#F1EFE8'},
+    warm:{'--bg':'#1F1A14','--bg2':'#2A221A','--bg3':'#352B20','--text':'#EDE0CC'},
+    forest:{'--bg':'#0F1A10','--bg2':'#162018','--bg3':'#1E2E20','--text':'#D0E8D0'},
+    purple:{'--bg':'#13101E','--bg2':'#1A1628','--bg3':'#221E34','--text':'#E0D8F0'},
+    slate:{'--bg':'#161B22','--bg2':'#1C2330','--bg3':'#242D3E','--text':'#CDD9E5'},
+  };
+  const t=themes[val];
+  if(t) Object.entries(t).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));
+}
+
+function clearAll(){
+  if(!confirm('Barcha ma\'lumotlar o\'chiriladi!\nDavom etasizmi?')) return;
+  D.days={}; D.water={}; D.nur_log={};
+  save(); renderReja();
+}
+
+// ── ISHGA TUSHIRISH ───────────────────────────────────────────
+renderReja();
+</script>
+</body>
+</html>
