@@ -455,7 +455,54 @@ function loadData() {
     return d;
   } catch(e) { return {habits:DEFAULT_HABITS,days:{},nur_log:{},nur_qavat:[...DEFAULT_NUR],tutun_qavat:[...DEFAULT_TUTUN],water:{},cup_size:250,water_goal:2000}; }
 }
-function save() { try { localStorage.setItem('nurim_v3', JSON.stringify(D)); } catch(e){} }
+
+// ── TELEGRAM CLOUDSTORAGE ─────────────────────────────────────
+const tg = window.Telegram?.WebApp;
+const CS = tg?.CloudStorage;
+
+// CloudStorage ga saqlash
+function saveToCloud(data) {
+  if (!CS) return;
+  // Ma'lumotlarni bo'laklarga bo'lib saqlaymiz (har biri max 4096 belgi)
+  const json = JSON.stringify(data);
+  const chunks = [];
+  const chunkSize = 4000;
+  for (let i = 0; i < json.length; i += chunkSize) {
+    chunks.push(json.slice(i, i + chunkSize));
+  }
+  // Chunk sonini saqlaymiz
+  CS.setItem('nurim_chunks', String(chunks.length), () => {});
+  chunks.forEach((chunk, i) => {
+    CS.setItem(`nurim_data_${i}`, chunk, () => {});
+  });
+}
+
+// CloudStorage dan yuklash
+function loadFromCloud(callback) {
+  if (!CS) { callback(null); return; }
+  CS.getItem('nurim_chunks', (err, val) => {
+    if (err || !val) { callback(null); return; }
+    const n = parseInt(val) || 0;
+    if (n === 0) { callback(null); return; }
+    const keys = Array.from({length: n}, (_, i) => `nurim_data_${i}`);
+    CS.getItems(keys, (err2, items) => {
+      if (err2) { callback(null); return; }
+      try {
+        const json = keys.map(k => items[k] || '').join('');
+        const data = JSON.parse(json);
+        callback(data);
+      } catch(e) { callback(null); }
+    });
+  });
+}
+
+function save() {
+  try {
+    localStorage.setItem('nurim_v3', JSON.stringify(D));
+    saveToCloud(D);
+  } catch(e){}
+}
+
 function dateKey(d) { return d.toISOString().slice(0,10); }
 function dayData(k) { if (!D.days[k]) D.days[k]={done:{},note:''}; return D.days[k]; }
 
@@ -464,8 +511,24 @@ let curDate = new Date(); curDate.setHours(0,0,0,0);
 let grafRange = 7;
 
 // ── TELEGRAM ─────────────────────────────────────────────────
-const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
+
+// Yuklanish — avval CloudStorage dan, keyin localStorage dan
+function initApp() {
+  loadFromCloud((cloudData) => {
+    if (cloudData && cloudData.habits) {
+      // CloudStorage ma'lumoti yangroq bo'lsa ishlatamiz
+      D = cloudData;
+      if (!D.nur_qavat) D.nur_qavat = [...DEFAULT_NUR];
+      if (!D.tutun_qavat) D.tutun_qavat = [...DEFAULT_TUTUN];
+      if (!D.water) D.water = {};
+      if (!D.cup_size) D.cup_size = 250;
+      if (!D.water_goal) D.water_goal = 2000;
+      localStorage.setItem('nurim_v3', JSON.stringify(D));
+    }
+    renderReja();
+  });
+}
 
 // ── TABS ─────────────────────────────────────────────────────
 function switchTab(id) {
@@ -907,7 +970,7 @@ function clearAll(){
 }
 
 // ── ISHGA TUSHIRISH ───────────────────────────────────────────
-renderReja();
+initApp();
 </script>
 </body>
 </html>
